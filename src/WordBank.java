@@ -94,7 +94,8 @@ public class WordBank {
                     default: return "variable";
                 }
             default:
-                return "";
+                // An empty word would count as an instant win, so fail loudly instead
+                throw new IllegalArgumentException("Invalid category: " + category);
         }
     }
 
@@ -260,20 +261,6 @@ public class WordBank {
         } while (category == -1);
 
         return category;
-    }
-
-
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-
-        int category = scanner.nextInt();
-        int wordIndex = scanner.nextInt();
-        String word = getWord(category, wordIndex);
-
-        System.out.println("Category: " + getCategoryName(category));
-        for (int i = 0; i < 2; i++) {
-            System.out.println("Hint " + (i + 1) + ": " + getHint(category, wordIndex, i));
-        }
     }
 }
 

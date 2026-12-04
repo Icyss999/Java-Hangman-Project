@@ -1,5 +1,5 @@
 
-import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class App {
@@ -14,6 +14,16 @@ public class App {
             }
         }
         return result;
+    }
+
+    public static boolean isLettersAndSpaces(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!Character.isLetter(c) && c != ' ') {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static String buildMasked(String word, String guessed) {
@@ -137,7 +147,9 @@ public class App {
             message = "";
 
             if (input.length() > 1) {
-                if (lettersOnly(input).equals(lettersOnly(word))) {
+                if (!isLettersAndSpaces(input)) {
+                    message = "Please type one letter or a word.";
+                } else if (lettersOnly(input).equals(lettersOnly(word))) {
                     guessed = word;
                 } else {
                     wrong++;
@@ -183,55 +195,56 @@ public class App {
 
     public static boolean isDisplayLeaderboard(Scanner scanner, boolean displaying) {
         System.out.print("Enter 0 to exit the leaderboard: ");
-        int choice;
         while (true) {
+            // Read the whole line so no leftover newline reaches the main menu
+            String input = scanner.nextLine().trim();
             try {
-                choice = scanner.nextInt();
+                int choice = Integer.parseInt(input);
                 if (choice == 0) return !displaying;
-                else {
                 System.out.print("Nah this ain't number 0, please try again: ");
-             }
-            } catch (InputMismatchException e) {
+            } catch (NumberFormatException e) {
                 System.out.print("Hmm this doesn't like a number to me, try again: ");
-                scanner.nextLine();
             }
-           
         }
-
     }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
-        while (running) {
-            int choice = askMenuChoice(scanner);
+        try {
+            while (running) {
+                int choice = askMenuChoice(scanner);
 
-            if (choice == 1) {
-                boolean playing = true;
-                while (playing) {
-                    boolean won = playRound(scanner);
+                if (choice == 1) {
+                    boolean playing = true;
+                    while (playing) {
+                        boolean won = playRound(scanner);
 
-                    if (won) {
-                        playing = false; // back to the main menu
-                    } else {
-                        System.out.println();
-                        playing = askYesNo(scanner, "Retry? (y = retry, n = exit): ");
-                        if (!playing) {
-                            running = false; // exit the program
+                        if (won) {
+                            playing = false; // back to the main menu
+                        } else {
+                            System.out.println();
+                            playing = askYesNo(scanner, "Retry? (y = retry, n = exit): ");
+                            if (!playing) {
+                                running = false; // exit the program
+                            }
                         }
                     }
+                } else if (choice == 2) {
+                    boolean displaying = true;
+                    while(displaying){
+                        System.out.println();
+                        Leaderboard.displayPlayer();
+                        displaying = isDisplayLeaderboard(scanner, displaying);
+                    }
+                } else {
+                    running = false;
                 }
-            } else if (choice == 2) {
-                boolean displaying = true;
-                while(displaying){
-                    System.out.println();
-                    Leaderboard.displayPlayer();
-                    displaying = isDisplayLeaderboard(scanner, displaying);
-                }   
-            } else {
-                running = false;
             }
+        } catch (NoSuchElementException e) {
+            // Input was closed (e.g. Ctrl+D), so there is nothing left to read
+            System.out.println();
         }
 
         System.out.println("\nThanks for playing!");
